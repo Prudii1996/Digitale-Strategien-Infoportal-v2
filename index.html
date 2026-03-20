@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digitale Strategien Sachsen — Infoportal</title>
+  <meta name="description" content="Sieben Strategiepapiere des Freistaates Sachsen im Überblick. Zielkonflikte, Synergien und Reifegrad-Assessment.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Source Sans 3', 'Source Sans Pro', 'Segoe UI', system-ui, sans-serif; color: #1a1a1a; background: #fff; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    const { useState, useEffect, useRef } = React;
+
+    // ─── DATA ─────────────────────────────────────────────────────────────
+
+    const STRATEGIES = [
+      { id: "digital", short: "Digitalstrategie", full: "sachsen digital 2030: besser, schneller, sicher", color: "#0082C4", icon: "\u25C8", year: "2022", pages: 42, lead: "Sächsische Staatskanzlei",
+        dimensions: ["Gesellschaft", "Staat", "Wirtschaft & Arbeit", "Digitale Infrastruktur", "Bildung, Wissenschaft & Forschung"],
+        principles: ["Nachhaltigkeit", "Teilhabe", "Resilienz"],
+        keyGoals: ["16 Handlungsfelder über 5 Dimensionen", "Leitmotiv: besser, schneller, sicher", "Separate Aktionspläne zur Umsetzung", "Ressortübergreifender Ansatz mit breiter Beteiligung"] },
+      { id: "cyber", short: "Cyberstrategie", full: "Cybersicherheits-Strategie Sachsen", color: "#6d1f80", icon: "\u25C9", year: "2024", pages: 68, lead: "Sächsische Staatskanzlei / BfIS Land",
+        dimensions: ["Staatsverwaltung & Kommunen", "Gefahrenabwehr & Strafverfolgung", "Wirtschaft & KRITIS", "Digitalisierungsbezogene Kompetenz", "Fachkräfte", "Forschung & Hochschulen"],
+        principles: ["Grundrechtsschutz", "Demokratieprinzip", "Rechtsstaatsprinzip"],
+        keyGoals: ["Mind. 10.000 Bedienstete/Jahr sensibilisieren", "Adressatengerechte Fortbildung (Führungskräfte, IT-Stellen)", "SAX.CERT Analyse- und Reaktionskompetenz ausbauen", "IT-Notfallmanagement Land\u2013Kommunen verzahnen", "NIS-2-Richtlinie umsetzen"] },
+      { id: "ki", short: "KI-Strategie", full: "Künstliche Intelligenz \u2013 Strategie für den Freistaat Sachsen", color: "#26387d", icon: "\u25C6", year: "2022", pages: 27, lead: "Sächsische Staatskanzlei",
+        dimensions: ["KI-Forschung", "KI in der Wirtschaft", "KI in der Verwaltung", "KI und Gesellschaft"],
+        principles: ["Ethik", "Verantwortung", "Menschenzentrierung"],
+        keyGoals: ["Sachsen als führenden KI-Standort entwickeln", "KI-Wissens- und Technologietransfer beschleunigen", "Ethischen und verantwortungsbewussten KI-Einsatz sichern", "Kompetenzen für KI-Nutzung stärken"] },
+      { id: "opensource", short: "Open-Source-Strategie", full: "Open Source-Strategie der Sächsischen Staatsverwaltung", color: "#006751", icon: "\u25C7", year: "2023", pages: 82, lead: "Sächsische Staatskanzlei",
+        dimensions: ["Strategische Lösungskonzeption", "Rahmenbedingungen", "Entscheidung & Umsetzungsbegleitung", "Kooperation & Vernetzung", "Wissen & Akzeptanz"],
+        principles: ["Digitale Souveränität", "Herstellerunabhängigkeit", "Transparenz"],
+        keyGoals: ["Ausrichtung auf Open Source bei Neubeschaffung", "Umsetzungspfad mit Bewertungsprozess etablieren", "Akzeptanz bei Beschäftigten schaffen", "Vernetzung mit Bund und Ländern", "Abhängigkeit von einzelnen Anbietern reduzieren"] },
+      { id: "innovation", short: "Innovationsstrategie", full: "Innovationsstrategie des Freistaates Sachsen (Fortschreibung)", color: "#e75113", icon: "\u25CA", year: "2023", pages: 62, lead: "SMWA",
+        dimensions: ["Intelligente Spezialisierung", "Intelligente Diversifizierung", "Mensch als Innovationstreiber", "Von Invention zur Innovation", "Querschnittsziele"],
+        principles: ["Breiteres Innovationsverständnis", "Strategische Ausrichtung", "Innovationskultur"],
+        keyGoals: ["Basiskompetenzen und MINT-Bildung stärken", "Lebenslanges Lernen fördern", "Experimentierräume schaffen", "Technologietransfer als Hebel nutzen", "Innovationskraft aller Regionen stärken"] },
+      { id: "hochschule", short: "Hochschulstrategie", full: "Strategie der digitalen Transformation im Hochschulbereich", color: "#981e32", icon: "\u25C8", year: "2022", pages: 43, lead: "SMWK / LRK Sachsen",
+        dimensions: ["Voraussetzungen", "Querschnittsaufgaben", "Lehre und Studium", "Forschung und Transfer", "Administrative Hochschulprozesse"],
+        principles: ["Kooperation", "Digitale Barrierefreiheit", "Informationssicherheit"],
+        keyGoals: ["Digitale Kompetenzen der Studierenden ausbauen", "Lehr-/Lerninfrastruktur modernisieren", "Forschungsdatenmanagement etablieren", "Administrative Prozesse digitalisieren", "Kompetenzen der Beschäftigten entwickeln"] },
+      { id: "verwaltung", short: "Verwaltungsstrategie", full: "Strategie zur digitalen Transformation der Sächsischen Staatsverwaltung", color: "#008444", icon: "\u25C9", year: "2023", pages: 51, lead: "Sächsische Staatskanzlei / CIO",
+        dimensions: ["Strategische Steuerung", "Digitale Leistungserbringung", "Digitale Aufgabenerfüllung & Zusammenarbeit", "Digitale Kompetenzen", "Digitale Infrastruktur & Souveränität"],
+        principles: ["Ganzheitliche Transformation", "Partizipative Zusammenarbeit", "Kontinuierliche Verbesserung"],
+        keyGoals: ["CIO-gesteuerte ressortübergreifende Koordinierung", "Ende-zu-Ende-Digitalisierung aller Verwaltungsleistungen", "Digitale Kompetenzen bedarfsgerecht entwickeln", "HSF Meißen/SIVIM als Innovationspartner etablieren", "Digitale Souveränität durch Open Source stärken", "Betriebliches Kontinuitätsmanagement aufbauen"] }
+    ];
+
+    const RELATIONS = [
+      { a: "digital", b: "cyber", type: "conflict", title: "Tempo vs. Sicherheit", desc: "Die Digitalstrategie fordert \u2018schneller\u2019, die Cyberstrategie umfassende Sicherheitsmaßnahmen mit jährlichen Schulungszielen (mind. 10.000 Bedienstete). Beschleunigte Einführung neuer Tools steht in Spannung zu gründlicher Sicherheitsschulung." },
+      { a: "digital", b: "cyber", type: "synergy", title: "Resilienz als gemeinsames Prinzip", desc: "Beide Strategien betonen Resilienz: Die Digitalstrategie als eines von drei Grundprinzipien, die Cyberstrategie durch IT-Notfallmanagement und betriebliches Kontinuitätsmanagement." },
+      { a: "digital", b: "ki", type: "synergy", title: "KI als Schlüsseltechnologie", desc: "Die Digitalstrategie identifiziert KI als eine der herausragenden sächsischen Kompetenzen. Die KI-Strategie konkretisiert dies mit Maßnahmen zur Forschung und zum Technologietransfer." },
+      { a: "digital", b: "opensource", type: "conflict", title: "Schnelle Digitalisierung vs. OS-Umstellung", desc: "Die Forderung nach schnellerer Digitalisierung kollidiert mit dem erhöhten Umstellungsaufwand bei der Migration weg von proprietärer Software." },
+      { a: "digital", b: "opensource", type: "synergy", title: "Digitale Souveränität", desc: "Beide Strategien streben geringere Abhängigkeit von einzelnen Technologieanbietern an." },
+      { a: "digital", b: "innovation", type: "synergy", title: "Innovationsökosystem", desc: "Die Digitalstrategie betont Digital Hubs und Branchennetzwerke. Die Innovationsstrategie konkretisiert dies mit Technologietransfer und Experimentierräumen." },
+      { a: "digital", b: "hochschule", type: "synergy", title: "Bildungsdimension", desc: "Die Digitalstrategie widmet Bildung, Wissenschaft & Forschung eine eigene Dimension mit fünf Handlungsfeldern, die die Hochschulstrategie operationalisiert." },
+      { a: "digital", b: "verwaltung", type: "synergy", title: "Verwaltung als Strategiesäule", desc: "Die Verwaltungsstrategie versteht sich explizit als Säule der Digitalstrategie und konkretisiert deren Dimension \u2018Staat\u2019." },
+      { a: "cyber", b: "ki", type: "conflict", title: "KI-Einsatz vs. Sicherheitsrisiken", desc: "KI-Anwendungen erweitern die Angriffsfläche und bringen neue Sicherheitsrisiken (Datenschutz, Bias). Gleichzeitig kann KI bei der Bedrohungserkennung helfen." },
+      { a: "cyber", b: "opensource", type: "conflict", title: "OS-Sicherheit vs. proprietäre Zertifizierung", desc: "Open Source bietet Transparenz (Code-Einsicht), aber etablierte Sicherheitszertifizierungen existieren primär für proprietäre Produkte. Die Cyberstrategie fordert Sicherheitsgütesiegel des BSI." },
+      { a: "cyber", b: "opensource", type: "synergy", title: "Transparenz durch offenen Code", desc: "Open-Source-Software ermöglicht Sicherheitsaudits durch Code-Einsicht \u2013 ein Vorteil für die Cybersicherheit." },
+      { a: "cyber", b: "verwaltung", type: "synergy", title: "Informationssicherheit als Querschnittsaufgabe", desc: "Die Verwaltungsstrategie definiert Informationssicherheit als essenzielle Querschnittsaufgabe in allen Handlungsfeldern. Die Cyberstrategie liefert die operative Untersetzung." },
+      { a: "cyber", b: "innovation", type: "conflict", title: "Innovationsfreude vs. Sicherheitsbedenken", desc: "Experimentierräume und Innovation erfordern Offenheit; Cybersicherheit erfordert Kontrolle und Restriktion. Diese Spannung muss in jedem Innovationsvorhaben ausbalanciert werden." },
+      { a: "ki", b: "verwaltung", type: "synergy", title: "KI in der Verwaltungsinnovation", desc: "Die Verwaltungsstrategie fordert systematisches Innovationsmanagement (Kap. 6.4) und benennt die HSF/SIVIM als Partner. KI ist ein zentrales Innovationsthema für die Verwaltung." },
+      { a: "ki", b: "verwaltung", type: "conflict", title: "KI-Anspruch vs. Kompetenzrealität", desc: "Die Verwaltungsstrategie diagnostiziert, dass selbst Grundkompetenzen wie medienbruchfreies Arbeiten noch nicht etabliert sind. Der KI-Einsatz setzt ein deutlich höheres Kompetenzniveau voraus." },
+      { a: "ki", b: "innovation", type: "synergy", title: "KI als Innovationsmotor", desc: "Beide Strategien sehen KI als Treiber für wirtschaftliche und gesellschaftliche Innovation in Sachsen." },
+      { a: "opensource", b: "verwaltung", type: "synergy", title: "Souveränität durch OS", desc: "Die Verwaltungsstrategie fordert Wechselfähigkeit zwischen IT-Lösungen (Kap. 8.3). Die OS-Strategie liefert den konkreten Umsetzungspfad dafür." },
+      { a: "opensource", b: "verwaltung", type: "conflict", title: "OS-Umstieg vs. Grundkompetenz", desc: "Der Umstieg auf Open-Source-Alternativen erfordert Umschulung, während parallel digitale Grundkompetenzen (Kap. 7) erst aufgebaut werden müssen \u2013 ein kapazitäres Spannungsfeld." },
+      { a: "innovation", b: "verwaltung", type: "synergy", title: "HSF/SIVIM als Innovationskern", desc: "Die Verwaltungsstrategie benennt die HSF Meißen/SIVIM explizit als \u2018Kondensationskern\u2019 für Verwaltungsinnovation in Kooperation mit dem SID." },
+      { a: "innovation", b: "hochschule", type: "synergy", title: "Wissenstransfer", desc: "Beide Strategien betonen den Transfer zwischen Forschung und Praxis als Schlüssel für erfolgreiche Innovation." },
+      { a: "hochschule", b: "verwaltung", type: "conflict", title: "Geltungsbereich", desc: "Die Verwaltungsstrategie klammert Einrichtungen von Forschung, Wissenschaft, Lehre und Kunst ausdrücklich aus ihrem Geltungsbereich aus (Kap. 9) \u2013 ein Koordinationsproblem." },
+      { a: "hochschule", b: "verwaltung", type: "synergy", title: "Digitale Kompetenzen", desc: "Beide Strategien widmen digitalen Kompetenzen der Beschäftigten eigene Kapitel und fordern systematische Fortbildung." },
+    ];
+
+    const BEHOERDEN = [
+      "Sächsische Staatskanzlei", "SMI \u2013 Staatsministerium des Innern", "SMF \u2013 Staatsministerium der Finanzen",
+      "SMK \u2013 Staatsministerium für Kultus", "SMWA \u2013 Staatsministerium für Wirtschaft, Arbeit und Verkehr",
+      "SMS \u2013 Staatsministerium für Soziales", "SMWK \u2013 Staatsministerium für Wissenschaft, Kultur und Tourismus",
+      "SMEKUL \u2013 Staatsministerium für Energie, Klimaschutz, Umwelt und Landwirtschaft",
+      "SMJusDEG \u2013 Staatsministerium der Justiz", "SMR \u2013 Staatsministerium für Regionalentwicklung",
+      "Nachgeordnete Behörde / Landesamt", "Kommunale Verwaltung (Landkreis / kreisfreie Stadt)"
+    ];
+
+    const ASSESSMENT_QUESTIONS = [
+      { cat: "Digitale Grundkompetenzen", strategy: "verwaltung", q: "Wie weit ist das Denken in durchgängig digitalen Prozessen bei den Beschäftigten etabliert?", levels: ["Überwiegend papierbasiert / analoge Gewohnheiten dominieren", "Einzelne Bereiche arbeiten digital, Medienbrüche sind häufig", "Mehrheitlich digitale Arbeitsweise, vereinzelte Medienbrüche", "Durchgängig digital und medienbruchfrei, kontinuierliche Verbesserung"] },
+      { cat: "Digitale Grundkompetenzen", strategy: "verwaltung", q: "Werden systematische Fortbildungen zu digitalen Kompetenzen angeboten?", levels: ["Keine oder nur vereinzelte Ad-hoc-Schulungen", "Einzelne Angebote vorhanden, aber nicht systematisch", "Regelmäßiges Fortbildungsprogramm mit digitalen Themen", "Bedarfsgerechtes Kompetenzstufenmodell mit Online- und Präsenzformaten"] },
+      { cat: "Cybersicherheit", strategy: "cyber", q: "Wie ist der Stand der Sensibilisierung für Informationssicherheit?", levels: ["Kaum Bewusstsein, keine Schulungsmaßnahmen", "Vereinzelte Maßnahmen (z.\u00a0B. E-Learning bei Einstellung)", "Regelmäßige Sensibilisierung (jährlich), E-Learning-Angebote genutzt", "Adressatengerechte Formate, Live-Hacking, Führungskräfte-Spezialangebote, >80\u00a0% Teilnahme"] },
+      { cat: "Cybersicherheit", strategy: "cyber", q: "Existiert ein funktionierendes IT-Notfallmanagement?", levels: ["Kein IT-Notfallkonzept vorhanden", "Konzept existiert, aber nicht erprobt", "Konzept existiert, wurde mindestens einmal geübt", "Regelmäßige Übungen, Verzahnung mit übergeordneter Ebene, BCM nach BSI 200-4"] },
+      { cat: "KI-Readiness", strategy: "ki", q: "Wie weit ist das Verständnis von KI-Anwendungen in Ihrer Behörde?", levels: ["KI ist kein Thema, keine Erfahrung", "Grundlegendes Bewusstsein vorhanden, aber keine Anwendung", "Erste Pilotprojekte oder Erprobungen mit KI-Werkzeugen", "KI wird systematisch in Fachprozessen eingesetzt, ethische Leitlinien existieren"] },
+      { cat: "Open Source", strategy: "opensource", q: "Wie ist der Umgang mit Open-Source-Software in Ihrer Behörde?", levels: ["Ausschließlich proprietäre Software, kein Bewusstsein für OS", "Vereinzelt OS im Einsatz (z.\u00a0B. Firefox, LibreOffice), aber nicht strategisch", "OS wird bei Neubeschaffung geprüft, Bewertungskriterien werden angewendet", "Systematischer OS-Einsatz, aktive Mitwirkung in OS-Communities"] },
+      { cat: "Prozessdigitalisierung", strategy: "verwaltung", q: "Wie weit sind die geschäftskritischen Verwaltungsprozesse digitalisiert?", levels: ["Überwiegend analoge Bearbeitung", "Teildigitalisierung (E-Akte eingeführt, aber Medienbrüche)", "Mehrheit der Prozesse Ende-zu-Ende digitalisiert", "Systematische Prozessoptimierung, Prozessbibliothek genutzt, Standardprozesse etabliert"] },
+      { cat: "Prozessdigitalisierung", strategy: "verwaltung", q: "Werden Verwaltungsleistungen online angeboten (OZG)?", levels: ["Keine oder kaum Online-Leistungen", "Einzelne Leistungen über Amt24 verfügbar", "Mehrheit der relevanten Leistungen online, aber nicht vollständig barrierefrei", "Vollständige OZG-Umsetzung, barrierefrei, nutzerfreundlich, in Leichter Sprache"] },
+      { cat: "Daten & Open Data", strategy: "verwaltung", q: "Werden offene Verwaltungsdaten bereitgestellt?", levels: ["Keine Datenbereitstellung", "Vereinzelt Datensätze im Open Data Portal", "Open-Data-Koordinator benannt, regelmäßige Bereitstellung", "Open-by-Default-Kultur, umfangreiche Bereitstellung, aktive Datennutzung"] },
+      { cat: "Innovation & Transformation", strategy: "innovation", q: "Wie wird Veränderungsmanagement bei Digitalisierungsvorhaben umgesetzt?", levels: ["Digitalisierung wird als reines IT-Projekt betrieben", "Veränderungsbedarfe werden erkannt, aber nicht systematisch adressiert", "Systematisches Change Management bei größeren Vorhaben", "Alle Transformationsvorhaben als ganzheitliche OE-Prozesse angelegt, Vorgehensmodell etabliert"] },
+      { cat: "Innovation & Transformation", strategy: "verwaltung", q: "Werden Innovationspotenziale systematisch identifiziert?", levels: ["Keine systematische Innovationsarbeit", "Vereinzelt innovative Ansätze, aber nicht institutionalisiert", "Kooperation mit Forschungseinrichtungen bei einzelnen Themen", "Systematisches Innovationsmanagement, Kooperation mit HSF/SIVIM und SID etabliert"] },
+      { cat: "Strategische Steuerung", strategy: "verwaltung", q: "Wie ist die digitale Transformation in Ihrer Behörde strategisch verankert?", levels: ["Keine Digitalisierungsstrategie vorhanden", "Einzelvorhaben ohne übergeordnete Strategie", "Behördeneigene Digitalstrategie vorhanden, an Landesstrategie orientiert", "Strategie mit messbaren Zielen, regelmäßiger Überprüfung und CIO-Koordinierung eingebettet"] },
+    ];
+
+    const MATURITY_LABELS = ["Einstieg", "Entwicklung", "Etablierung", "Exzellenz"];
+    const MATURITY_COLORS = ["#981e32", "#e75113", "#0082C4", "#008444"];
+
+    // ─── Sachsen Leitmarke SVG ────────────────────────────────────────────
+
+    function Leitmarke({ width = 150 }) {
+      return (
+        <svg viewBox="0 0 375 112.5" style={{ width, height: "auto" }} aria-label="Freistaat Sachsen \u2013 Leitmarke">
+          <rect x="0" y="0" width="100" height="112.5" rx="4" fill="#ffdc00" stroke="#000" strokeWidth="2"/>
+          <g transform="translate(10, 8)">
+            <path d="M40,0 L80,0 L80,75 Q40,95 0,75 L0,0 Z" fill="#ffdc00" stroke="#000" strokeWidth="2"/>
+            {[0,1,2,3,4,5,6,7,8].map(i => (
+              <rect key={i} x="0" y={i * 10.5} width="80" height={10.5} fill={i % 2 === 0 ? "#000" : "#ffdc00"}/>
+            ))}
+            <path d="M0,20 L80,60 L80,75 Q40,95 0,75 Z" fill="#008444" opacity="0.85"/>
+          </g>
+          <text x="120" y="38" fontFamily="'Source Sans 3', sans-serif" fontSize="28" fontWeight="400" fill="#000" letterSpacing="1">Freistaat</text>
+          <text x="120" y="85" fontFamily="'Source Sans 3', sans-serif" fontSize="52" fontWeight="700" fill="#000" letterSpacing="3">SACHSEN</text>
+        </svg>
+      );
+    }
+
+    // ─── Wave SVG ─────────────────────────────────────────────────────────
+
+    function WaveDecoration({ flip = false, color = "#008444", height = 40 }) {
+      return (
+        <svg viewBox="0 0 1200 80" preserveAspectRatio="none" style={{
+          width: "100%", height, display: "block",
+          transform: flip ? "scaleY(-1)" : "none",
+        }}>
+          <path d="M0,40 C200,80 400,0 600,40 C800,80 1000,0 1200,40 L1200,80 L0,80 Z" fill={color} opacity="0.08"/>
+          <path d="M0,50 C200,80 400,20 600,50 C800,80 1000,20 1200,50" fill="none" stroke={color} strokeWidth="1.5" opacity="0.25"/>
+        </svg>
+      );
+    }
+
+    // ─── COMPONENTS ───────────────────────────────────────────────────────
+
+    function StrategyCard({ s, selected, onClick }) {
+      return (
+        <div onClick={onClick} style={{
+          background: selected ? s.color : "#fff",
+          border: "2px solid " + (selected ? s.color : "#e0e0e0"),
+          borderRadius: 8, padding: "14px 16px", cursor: "pointer",
+          transition: "all 0.25s ease",
+          color: selected ? "#fff" : "#333",
+          boxShadow: selected ? "0 2px 12px " + s.color + "33" : "0 1px 3px rgba(0,0,0,0.06)",
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+            <span style={{ fontSize: 20, opacity: selected ? 1 : 0.6 }}>{s.icon}</span>
+            <span style={{ fontSize: 10, opacity: 0.7, background: selected ? "rgba(255,255,255,0.2)" : "#f5f5f5", padding: "2px 8px", borderRadius: 20 }}>{s.year}</span>
+          </div>
+          <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 2 }}>{s.short}</div>
+          <div style={{ fontSize: 11, opacity: 0.65, lineHeight: 1.3 }}>{s.full}</div>
+        </div>
+      );
+    }
+
+    function RelationCard({ rel, strategies }) {
+      const sA = strategies.find(s => s.id === rel.a);
+      const sB = strategies.find(s => s.id === rel.b);
+      const isConflict = rel.type === "conflict";
+      return (
+        <div style={{
+          background: isConflict ? "#fef7f5" : "#f4faf6",
+          border: "1px solid " + (isConflict ? "#f0d0c4" : "#c8e6d0"),
+          borderRadius: 8, padding: "14px 18px", marginBottom: 10,
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+            <span style={{
+              background: isConflict ? "#981e32" : "#008444", color: "#fff",
+              fontSize: 10, padding: "2px 10px", borderRadius: 20, fontWeight: 700,
+              letterSpacing: 0.5, textTransform: "uppercase",
+            }}>
+              {isConflict ? "Zielkonflikt" : "Synergie"}
+            </span>
+            <span style={{ fontSize: 11, color: "#666" }}>
+              <span style={{ color: sA.color, fontWeight: 600 }}>{sA.short}</span>
+              {" \u2194 "}
+              <span style={{ color: sB.color, fontWeight: 600 }}>{sB.short}</span>
+            </span>
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 14, color: "#1a1a1a", marginBottom: 4 }}>{rel.title}</div>
+          <div style={{ fontSize: 12.5, color: "#555", lineHeight: 1.6 }}>{rel.desc}</div>
+        </div>
+      );
+    }
+
+    function RadarChart({ scores, categories }) {
+      const size = 260, cx = size / 2, cy = size / 2, r = 100;
+      const n = categories.length;
+      const points = (radius) => categories.map((_, i) => {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+      });
+      const polygon = (pts) => pts.map(p => p.join(",")).join(" ");
+      const scorePoints = categories.map((_, i) => {
+        const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+        const val = (scores[i] / 3) * r;
+        return [cx + val * Math.cos(angle), cy + val * Math.sin(angle)];
+      });
+      return (
+        <svg viewBox={"0 0 " + size + " " + size} style={{ width: "100%", maxWidth: 280 }}>
+          {[0.25, 0.5, 0.75, 1].map((f, i) => (
+            <polygon key={i} points={polygon(points(r * f))} fill="none" stroke="#c9cac8" strokeWidth={0.5} />
+          ))}
+          {points(r).map((p, i) => (
+            <line key={i} x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke="#e0e0e0" strokeWidth={0.5} />
+          ))}
+          <polygon points={polygon(scorePoints)} fill="rgba(0,132,68,0.15)" stroke="#008444" strokeWidth={2} />
+          {scorePoints.map((p, i) => (
+            <circle key={i} cx={p[0]} cy={p[1]} r={4} fill={MATURITY_COLORS[scores[i]]} stroke="#fff" strokeWidth={1.5} />
+          ))}
+          {points(r + 18).map((p, i) => (
+            <text key={i} x={p[0]} y={p[1]} textAnchor="middle" dominantBaseline="middle" fill="#555" fontSize={7.5} fontWeight={600} fontFamily="'Source Sans 3', sans-serif">
+              {categories[i].length > 14 ? categories[i].slice(0, 13) + "\u2026" : categories[i]}
+            </text>
+          ))}
+        </svg>
+      );
+    }
+
+    // ─── MAIN APP ─────────────────────────────────────────────────────────
+
+    function App() {
+      const [tab, setTab] = useState("overview");
+      const [selectedStrategies, setSelectedStrategies] = useState([]);
+      const [behoerde, setBehoerde] = useState("");
+      const [behoerdeDetail, setBehoerdeDetail] = useState("");
+      const [answers, setAnswers] = useState({});
+
+      const needsDetail = behoerde === "Nachgeordnete Behörde / Landesamt" || behoerde === "Kommunale Verwaltung (Landkreis / kreisfreie Stadt)";
+      const behoerdeDisplay = needsDetail && behoerdeDetail ? behoerdeDetail + " (" + behoerde + ")" : behoerde;
+
+      const toggleStrategy = (id) => {
+        setSelectedStrategies(prev =>
+          prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+        );
+      };
+
+      const filteredRelations = RELATIONS.filter(rel => {
+        if (selectedStrategies.length === 0) return true;
+        if (selectedStrategies.length === 1) return rel.a === selectedStrategies[0] || rel.b === selectedStrategies[0];
+        return selectedStrategies.includes(rel.a) && selectedStrategies.includes(rel.b);
+      });
+      const conflicts = filteredRelations.filter(r => r.type === "conflict");
+      const synergies = filteredRelations.filter(r => r.type === "synergy");
+
+      const categoryScores = {};
+      const cats = [...new Set(ASSESSMENT_QUESTIONS.map(q => q.cat))];
+      cats.forEach(cat => {
+        const qs = ASSESSMENT_QUESTIONS.filter(q => q.cat === cat);
+        const answered = qs.filter(q => answers[q.q] !== undefined);
+        if (answered.length > 0) {
+          categoryScores[cat] = Math.round(answered.reduce((sum, q) => sum + answers[q.q], 0) / answered.length);
+        }
+      });
+      const allAnswered = Object.keys(answers).length === ASSESSMENT_QUESTIONS.length;
+      const overallScore = allAnswered ? Math.round(Object.values(categoryScores).reduce((a, b) => a + b, 0) / cats.length) : null;
+
+      const exportResults = () => {
+        const now = new Date().toLocaleDateString("de-DE", { year: "numeric", month: "long", day: "numeric" });
+        const empfehlungen = {
+          0: "Ihre Beh\u00f6rde steht am Anfang der digitalen Transformation. Empfehlung: Starten Sie mit digitalen Grundkompetenzen und Cybersicherheitssensibilisierung.",
+          1: "Einzelne Bereiche sind auf dem Weg. Empfehlung: Systematisieren Sie die Fortbildung und etablieren Sie Change Management bei Digitalisierungsvorhaben.",
+          2: "Gute Grundlagen vorhanden. Empfehlung: Vertiefen Sie KI-Kompetenz, Open-Source-Readiness und bauen Sie systematisches Innovationsmanagement auf.",
+          3: "Ihr Reifegrad ist hoch. Empfehlung: Teilen Sie Ihre Erfahrungen, wirken Sie als Vorbild und treiben Sie die Kooperation im HSF/SIVIM-SID-Dreieck voran."
+        };
+        const detailRows = ASSESSMENT_QUESTIONS.map(q => {
+          const val = answers[q.q];
+          const source = STRATEGIES.find(s => s.id === q.strategy)?.short || "";
+          return '<tr><td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:13px;color:#333">' + q.cat + '</td><td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:12px;color:#555">' + q.q + '</td><td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:12px;text-align:center;font-weight:700;color:' + (val !== undefined ? MATURITY_COLORS[val] : '#999') + '">' + (val !== undefined ? MATURITY_LABELS[val] : '\u2014') + '</td><td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:11px;color:#777">' + (val !== undefined ? q.levels[val] : '\u2014') + '</td><td style="padding:8px 10px;border-bottom:1px solid #e0e0e0;font-size:11px;color:#999">' + source + '</td></tr>';
+        }).join("");
+        const catSummary = cats.map(cat => {
+          const sc = categoryScores[cat];
+          return '<tr><td style="padding:6px 10px;font-weight:600;font-size:13px">' + cat + '</td><td style="padding:6px 10px;text-align:center;font-weight:700;color:' + (sc !== undefined ? MATURITY_COLORS[sc] : '#999') + '">' + (sc !== undefined ? 'Stufe ' + (sc + 1) + ': ' + MATURITY_LABELS[sc] : '\u2014') + '</td></tr>';
+        }).join("");
+        const html = '<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Reifegrad-Ergebnis \u2013 ' + behoerdeDisplay + '</title><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet"><style>@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:"Source Sans 3",sans-serif;margin:40px;color:#222;max-width:1000px}h1{font-size:22px;color:#008444;margin-bottom:4px}h2{font-size:16px;color:#006751;margin-top:28px;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid #e8e8e8}table{border-collapse:collapse;width:100%}th{background:#008444;color:#fff;padding:8px 10px;font-size:12px;text-align:left}.overall{background:#f4faf6;border:2px solid #008444;border-radius:8px;padding:20px;margin:20px 0}.meta{color:#888;font-size:12px;margin-bottom:24px}.footer{margin-top:32px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#aaa}</style></head><body><h1>Reifegrad-Ergebnis: Digitale Transformation</h1><p class="meta"><strong>' + behoerdeDisplay + '</strong> \u00b7 Erhoben am ' + now + '</p>' + (overallScore !== null ? '<div class="overall"><div style="font-size:13px;color:#666;margin-bottom:4px">Gesamtreifegrad</div><div style="font-size:26px;font-weight:700;color:' + MATURITY_COLORS[overallScore] + '">Stufe ' + (overallScore + 1) + ': ' + MATURITY_LABELS[overallScore] + '</div><div style="font-size:13px;color:#555;margin-top:8px">' + empfehlungen[overallScore] + '</div></div>' : '') + '<h2>Ergebnis nach Kategorien</h2><table><thead><tr><th>Kategorie</th><th style="text-align:center">Reifegrad</th></tr></thead><tbody>' + catSummary + '</tbody></table><h2>Detailergebnisse</h2><table><thead><tr><th>Kategorie</th><th>Frage</th><th style="text-align:center">Stufe</th><th>Beschreibung</th><th>Quelle</th></tr></thead><tbody>' + detailRows + '</tbody></table><div class="footer">Erstellt mit dem Strategieportal Digitale Strategien Sachsen \u00b7 Eine Analyse des Sachgebietes Digitalisierung, HSF Mei\u00dfen</div><script>window.onload=function(){window.print()}<\/script></body></html>';
+        const w = window.open("", "_blank");
+        w.document.write(html);
+        w.document.close();
+      };
+
+      const tabItems = [
+        { id: "overview", label: "Strategieübersicht" },
+        { id: "compare", label: "Konflikte & Synergien" },
+        { id: "assess", label: "Wo steht Ihre Behörde?" },
+      ];
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#fff", fontFamily: "'Source Sans 3', 'Source Sans Pro', 'Segoe UI', sans-serif", color: "#1a1a1a" }}>
+
+          {/* HEADER */}
+          <div style={{ background: "#fff", borderBottom: "1px solid #e0e0e0" }}>
+            <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 24px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 11, letterSpacing: 2.5, textTransform: "uppercase", color: "#008444", marginBottom: 6, fontWeight: 700 }}>Freistaat Sachsen</div>
+                <h1 style={{ fontFamily: "'Source Sans 3', sans-serif", fontSize: 26, fontWeight: 700, margin: "0 0 4px", lineHeight: 1.2, color: "#1a1a1a" }}>
+                  Digitale Strategien \u2014 Infoportal
+                </h1>
+                <p style={{ margin: 0, fontSize: 13, color: "#747678", maxWidth: 520, lineHeight: 1.5 }}>
+                  Sieben Strategiepapiere im Überblick. Zielkonflikte und Synergien erkennen. Ihren Reifegrad einschätzen.
+                </p>
+              </div>
+              <div style={{ flexShrink: 0, marginLeft: 24 }}>
+                <Leitmarke width={140} />
+              </div>
+            </div>
+            <WaveDecoration color="#008444" height={32} />
+          </div>
+
+          {/* NAVIGATION */}
+          <div style={{ background: "#fafafa", borderBottom: "1px solid #e0e0e0", position: "sticky", top: 0, zIndex: 100 }}>
+            <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", gap: 0, padding: "0 24px", overflowX: "auto" }}>
+              {tabItems.map(t => (
+                <button key={t.id} onClick={() => setTab(t.id)} style={{
+                  background: "none", border: "none",
+                  color: tab === t.id ? "#008444" : "#747678",
+                  padding: "13px 20px", fontSize: 13, fontWeight: 600, cursor: "pointer",
+                  borderBottom: tab === t.id ? "3px solid #008444" : "3px solid transparent",
+                  transition: "all 0.2s", whiteSpace: "nowrap",
+                  fontFamily: "'Source Sans 3', sans-serif",
+                }}>{t.label}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* CONTENT */}
+          <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 24px 40px" }}>
+
+            {/* TAB: Overview */}
+            {tab === "overview" && (
+              <div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 20, marginBottom: 32 }}>
+                  {STRATEGIES.map(s => (
+                    <div key={s.id} style={{ background: "#fff", border: "1px solid #e0e0e0", borderRadius: 8, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.04)" }}>
+                      <div style={{ height: 4, background: s.color }} />
+                      <div style={{ padding: "18px 20px" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 10 }}>
+                          <span style={{ fontSize: 24, color: s.color }}>{s.icon}</span>
+                          <div style={{ textAlign: "right" }}>
+                            <div style={{ fontSize: 10, color: "#999" }}>{s.year} \u00b7 {s.pages} Seiten</div>
+                            <div style={{ fontSize: 10, color: "#bbb" }}>{s.lead}</div>
+                          </div>
+                        </div>
+                        <h3 style={{ fontSize: 16, fontWeight: 700, margin: "0 0 4px", color: s.color }}>{s.short}</h3>
+                        <p style={{ fontSize: 12, color: "#666", margin: "0 0 14px", lineHeight: 1.4 }}>{s.full}</p>
+                        <div style={{ marginBottom: 12 }}>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "#999", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Grundprinzipien</div>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                            {s.principles.map(p => (
+                              <span key={p} style={{ fontSize: 10, background: s.color + "12", color: s.color, padding: "2px 8px", borderRadius: 20, border: "1px solid " + s.color + "30" }}>{p}</span>
+                            ))}
+                          </div>
+                        </div>
+                        <div style={{ marginBottom: 12 }}>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "#999", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Dimensionen / Handlungsfelder</div>
+                          {s.dimensions.map(d => (
+                            <div key={d} style={{ fontSize: 11, color: "#555", padding: "2px 0", borderBottom: "1px solid #f0f0f0" }}>{d}</div>
+                          ))}
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 10, fontWeight: 700, color: "#999", textTransform: "uppercase", letterSpacing: 1, marginBottom: 6 }}>Kernziele</div>
+                          {s.keyGoals.map(g => (
+                            <div key={g} style={{ fontSize: 11, color: "#444", padding: "3px 0 3px 12px", position: "relative", lineHeight: 1.4 }}>
+                              <span style={{ position: "absolute", left: 0, color: s.color, fontWeight: 700 }}>{"\u203A"}</span>{g}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Compare */}
+            {tab === "compare" && (
+              <div>
+                <p style={{ fontSize: 13, color: "#747678", marginBottom: 16 }}>
+                  Wählen Sie Strategien aus, um Zielkonflikte und Synergien zwischen ihnen zu sehen. Keine Auswahl = alle anzeigen.
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10, marginBottom: 24 }}>
+                  {STRATEGIES.map(s => (
+                    <StrategyCard key={s.id} s={s} selected={selectedStrategies.includes(s.id)} onClick={() => toggleStrategy(s.id)} />
+                  ))}
+                </div>
+                <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
+                  <div style={{ background: "#fef2ef", color: "#981e32", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid #f0d0c4" }}>
+                    {"\u26A1"} {conflicts.length} Zielkonflikt{conflicts.length !== 1 ? "e" : ""}
+                  </div>
+                  <div style={{ background: "#eef8f1", color: "#008444", padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid #c8e6d0" }}>
+                    {"\ud83e\udd1d"} {synergies.length} Synergie{synergies.length !== 1 ? "n" : ""}
+                  </div>
+                </div>
+                {conflicts.length > 0 && (
+                  <div style={{ marginBottom: 24 }}>
+                    <h3 style={{ fontSize: 16, fontWeight: 700, color: "#981e32", marginBottom: 12 }}>Zielkonflikte</h3>
+                    {conflicts.map((rel, i) => <RelationCard key={i} rel={rel} strategies={STRATEGIES} />)}
+                  </div>
+                )}
+                {synergies.length > 0 && (
+                  <div>
+                    <h3 style={{ fontSize: 16, fontWeight: 700, color: "#008444", marginBottom: 12 }}>Synergien</h3>
+                    {synergies.map((rel, i) => <RelationCard key={i} rel={rel} strategies={STRATEGIES} />)}
+                  </div>
+                )}
+                {filteredRelations.length === 0 && (
+                  <div style={{ textAlign: "center", padding: 40, color: "#bbb" }}>Keine Relationen für diese Auswahl gefunden.</div>
+                )}
+              </div>
+            )}
+
+            {/* TAB: Assessment */}
+            {tab === "assess" && (
+              <div>
+                <div style={{ background: "#f4faf6", border: "1px solid #c8e6d0", borderRadius: 8, padding: 24, marginBottom: 28 }}>
+                  <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 6px", color: "#008444" }}>Wo steht Ihre Behörde?</h2>
+                  <p style={{ fontSize: 13, color: "#555", margin: "0 0 16px", lineHeight: 1.6 }}>
+                    Beantworten Sie die folgenden Fragen, um den digitalen Reifegrad Ihrer Behörde einzuschätzen. Die Fragen und Reifegradstufen sind aus den überprüfbaren Indikatoren der sieben Strategien abgeleitet.
+                  </p>
+                  <div style={{ marginBottom: 8 }}>
+                    <label style={{ fontSize: 12, fontWeight: 600, color: "#666", display: "block", marginBottom: 6 }}>Behörde / Ministerium</label>
+                    <select value={behoerde} onChange={e => { setBehoerde(e.target.value); setBehoerdeDetail(""); }} style={{
+                      width: "100%", maxWidth: 500, padding: "10px 14px", borderRadius: 6,
+                      background: "#fff", border: "1px solid #ccc", color: "#333", fontSize: 13,
+                      fontFamily: "'Source Sans 3', sans-serif", outline: "none",
+                    }}>
+                      <option value="">{"\u2014 Bitte auswählen \u2014"}</option>
+                      {BEHOERDEN.map(b => <option key={b} value={b}>{b}</option>)}
+                    </select>
+                    {needsDetail && (
+                      <div style={{ marginTop: 10 }}>
+                        <label style={{ fontSize: 12, fontWeight: 600, color: "#666", display: "block", marginBottom: 6 }}>Bezeichnung Ihrer Behörde</label>
+                        <input type="text" value={behoerdeDetail} onChange={e => setBehoerdeDetail(e.target.value)}
+                          placeholder={behoerde.includes("Kommunale") ? "z.\u00a0B. Landratsamt Meißen" : "z.\u00a0B. Landesamt für Steuern und Finanzen"}
+                          style={{
+                            width: "100%", maxWidth: 500, padding: "10px 14px", borderRadius: 6,
+                            background: "#fff", border: "1px solid #ccc", color: "#333", fontSize: 13,
+                            fontFamily: "'Source Sans 3', sans-serif", outline: "none",
+                          }} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {behoerde && (!needsDetail || behoerdeDetail) && (
+                  <div>
+                    {cats.map(cat => (
+                      <div key={cat} style={{ marginBottom: 28 }}>
+                        <h3 style={{ fontSize: 15, fontWeight: 700, color: "#1a1a1a", marginBottom: 12, paddingBottom: 8, borderBottom: "2px solid #e8e8e8" }}>
+                          {cat}
+                          <span style={{ fontSize: 10, fontWeight: 400, color: "#999", marginLeft: 8 }}>
+                            (Quelle: {STRATEGIES.find(s => s.id === ASSESSMENT_QUESTIONS.find(q => q.cat === cat).strategy)?.short})
+                          </span>
+                        </h3>
+                        {ASSESSMENT_QUESTIONS.filter(q => q.cat === cat).map((q, qi) => (
+                          <div key={qi} style={{ marginBottom: 18, paddingLeft: 14, borderLeft: "3px solid " + (answers[q.q] !== undefined ? MATURITY_COLORS[answers[q.q]] : "#e0e0e0") }}>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: "#333", marginBottom: 8 }}>{q.q}</div>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                              {q.levels.map((level, li) => (
+                                <label key={li} style={{
+                                  display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 12px", borderRadius: 6, cursor: "pointer",
+                                  background: answers[q.q] === li ? MATURITY_COLORS[li] + "12" : "transparent",
+                                  border: answers[q.q] === li ? "1px solid " + MATURITY_COLORS[li] + "40" : "1px solid transparent",
+                                  transition: "all 0.2s",
+                                }}>
+                                  <input type="radio" name={q.q} checked={answers[q.q] === li} onChange={() => setAnswers(prev => ({...prev, [q.q]: li}))}
+                                    style={{ marginTop: 2, accentColor: MATURITY_COLORS[li] }} />
+                                  <div>
+                                    <span style={{ fontSize: 9, fontWeight: 700, color: MATURITY_COLORS[li], textTransform: "uppercase", letterSpacing: 0.5 }}>
+                                      Stufe {li + 1}: {MATURITY_LABELS[li]}
+                                    </span>
+                                    <div style={{ fontSize: 12, color: "#555", lineHeight: 1.4 }}>{level}</div>
+                                  </div>
+                                </label>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+
+                    {/* Results */}
+                    {Object.keys(answers).length > 0 && (
+                      <div style={{ background: "#fafafa", border: "1px solid #e0e0e0", borderRadius: 8, padding: 24, marginTop: 32 }}>
+                        <h3 style={{ fontSize: 20, fontWeight: 700, color: "#008444", marginBottom: 4 }}>
+                          Ihr Reifegrad-Profil
+                          {behoerdeDisplay && <span style={{ fontSize: 13, fontWeight: 400, color: "#999" }}> \u2014 {behoerdeDisplay}</span>}
+                        </h3>
+                        <p style={{ fontSize: 12, color: "#999", marginBottom: 20 }}>
+                          {allAnswered ? "Alle Fragen beantwortet." : Object.keys(answers).length + " von " + ASSESSMENT_QUESTIONS.length + " Fragen beantwortet."}
+                        </p>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", marginBottom: 24 }}>
+                          <RadarChart scores={cats.map(c => categoryScores[c] ?? 0)} categories={cats} />
+                          <div style={{ flex: 1, minWidth: 250 }}>
+                            {cats.map(cat => (
+                              <div key={cat} style={{ marginBottom: 12 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
+                                  <span style={{ color: "#333", fontWeight: 600 }}>{cat}</span>
+                                  <span style={{ color: MATURITY_COLORS[categoryScores[cat] ?? 0], fontWeight: 700 }}>
+                                    {categoryScores[cat] !== undefined ? MATURITY_LABELS[categoryScores[cat]] : "\u2014"}
+                                  </span>
+                                </div>
+                                <div style={{ height: 6, background: "#ececec", borderRadius: 3 }}>
+                                  <div style={{
+                                    height: "100%", borderRadius: 3, transition: "width 0.5s ease",
+                                    width: categoryScores[cat] !== undefined ? (((categoryScores[cat] + 1) / 4) * 100) + "%" : "0%",
+                                    background: MATURITY_COLORS[categoryScores[cat] ?? 0],
+                                  }} />
+                                </div>
+                              </div>
+                            ))}
+                            {overallScore !== null && (
+                              <div style={{ marginTop: 16, padding: 14, borderRadius: 8, background: MATURITY_COLORS[overallScore] + "10", border: "1px solid " + MATURITY_COLORS[overallScore] + "30" }}>
+                                <div style={{ fontSize: 11, color: "#999", marginBottom: 2 }}>Gesamtreifegrad</div>
+                                <div style={{ fontSize: 22, fontWeight: 700, color: MATURITY_COLORS[overallScore] }}>{MATURITY_LABELS[overallScore]}</div>
+                                <div style={{ fontSize: 11, color: "#666", marginTop: 4 }}>
+                                  {overallScore === 0 && "Ihre Behörde steht am Anfang der digitalen Transformation. Empfehlung: Starten Sie mit digitalen Grundkompetenzen und Cybersicherheitssensibilisierung."}
+                                  {overallScore === 1 && "Einzelne Bereiche sind auf dem Weg. Empfehlung: Systematisieren Sie die Fortbildung und etablieren Sie Change Management bei Digitalisierungsvorhaben."}
+                                  {overallScore === 2 && "Gute Grundlagen vorhanden. Empfehlung: Vertiefen Sie KI-Kompetenz, Open-Source-Readiness und bauen Sie systematisches Innovationsmanagement auf."}
+                                  {overallScore === 3 && "Ihr Reifegrad ist hoch. Empfehlung: Teilen Sie Ihre Erfahrungen, wirken Sie als Vorbild und treiben Sie die Kooperation im HSF/SIVIM-SID-Dreieck voran."}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div style={{ borderTop: "1px solid #e0e0e0", paddingTop: 16, marginTop: 8, display: "flex", gap: 12 }}>
+                          <button onClick={exportResults} style={{
+                            background: "#008444", color: "#fff", border: "none", borderRadius: 6,
+                            padding: "10px 22px", fontSize: 13, fontWeight: 600, cursor: "pointer",
+                            fontFamily: "'Source Sans 3', sans-serif", transition: "all 0.2s",
+                          }}
+                            onMouseOver={e => e.currentTarget.style.background = "#006751"}
+                            onMouseOut={e => e.currentTarget.style.background = "#008444"}
+                          >Ergebnis exportieren (PDF)</button>
+                          <span style={{ fontSize: 11, color: "#999", alignSelf: "center" }}>
+                            Öffnet eine druckbare Ansicht mit allen Detailergebnissen
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {(!behoerde || (needsDetail && !behoerdeDetail)) && (
+                  <div style={{ textAlign: "center", padding: 60, color: "#bbb" }}>
+                    {!behoerde ? "Bitte wählen Sie zunächst Ihre Behörde aus, um mit der Einschätzung zu beginnen." : "Bitte geben Sie die Bezeichnung Ihrer Behörde ein."}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* FOOTER */}
+          <div style={{ marginTop: 20 }}>
+            <WaveDecoration flip={true} color="#008444" height={28} />
+            <div style={{ background: "#f5f5f5", borderTop: "1px solid #e0e0e0", padding: "20px 24px" }}>
+              <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: "#333", marginBottom: 2 }}>
+                    Eine Analyse des Sachgebietes Digitalisierung, HSF Meißen
+                  </div>
+                  <div style={{ fontSize: 11, color: "#999" }}>
+                    Datengrundlage: Sieben Strategiepapiere des Freistaates Sachsen (2022\u20132024)
+                  </div>
+                </div>
+                <div style={{ fontSize: 10, color: "#bbb", textAlign: "right" }}>
+                  <div>Hochschule für öffentliche Verwaltung</div>
+                  <div>und Rechtspflege (FH), Meißen</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── RENDER ────────────────────────────────────────────────────────────
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
